@@ -11,7 +11,7 @@ interface InvoiceGeneratorProps {
   onCancel: () => void;
   onStockUpdate: (updates: { id: string; qty: number }[]) => void;
   getInvoiceCounter: () => number;
-  incrementInvoiceCounter: () => string;
+  incrementInvoiceCounter: () => string | Promise<string>;
 }
 
 export default function InvoiceGenerator({
@@ -33,9 +33,13 @@ export default function InvoiceGenerator({
   useEffect(() => {
     setInvoiceItems(items.map(item => ({ item, qty: Math.min(item.qty, 1) })));
     
-    const counter = incrementInvoiceCounter();
-    const fy = getFinancialYear().split('-')[0].slice(-2) + getFinancialYear().split('-')[1].slice(-2);
-    setInvoiceNumber(`${BUSINESS_INFO.name.replace(/\s+/g, '')}/${fy}/${counter}`);
+    const initInvoiceNumber = async () => {
+      const counter = await Promise.resolve(incrementInvoiceCounter());
+      const fy = getFinancialYear().split('-')[0].slice(-2) + getFinancialYear().split('-')[1].slice(-2);
+      setInvoiceNumber(`${BUSINESS_INFO.name.replace(/\s+/g, '')}/${fy}/${counter}`);
+    };
+    
+    initInvoiceNumber();
   }, [items, incrementInvoiceCounter, getInvoiceCounter]);
 
   const updateItemQty = (id: string, qty: number) => {

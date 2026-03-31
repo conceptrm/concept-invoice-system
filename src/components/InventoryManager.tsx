@@ -10,12 +10,18 @@ interface InventoryManagerProps {
   inventory: InventoryItem[];
   onInventoryChange: (inventory: InventoryItem[]) => void;
   onGenerateInvoice: (items: InventoryItem[]) => void;
+  onAddItem?: (item: InventoryItem) => Promise<void>;
+  onUpdateItem?: (item: InventoryItem) => Promise<void>;
+  onDeleteItem?: (id: string) => Promise<void>;
 }
 
 export default function InventoryManager({ 
   inventory, 
   onInventoryChange, 
-  onGenerateInvoice 
+  onGenerateInvoice,
+  onAddItem,
+  onUpdateItem,
+  onDeleteItem
 }: InventoryManagerProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -66,7 +72,7 @@ export default function InventoryManager({
     downloadAsCSV(inventory, 'inventory-export');
   };
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     if (!formData.materialCode || !formData.materialDescription) {
       alert('Material Code and Description are required');
       return;
@@ -82,7 +88,11 @@ export default function InventoryManager({
       dateOfBilling: formData.dateOfBilling || new Date().toISOString().split('T')[0],
     };
 
-    onInventoryChange([...inventory, newItem]);
+    if (onAddItem) {
+      await onAddItem(newItem);
+    } else {
+      onInventoryChange([...inventory, newItem]);
+    }
     setShowAddModal(false);
     setFormData({
       materialCode: '',
@@ -94,19 +104,27 @@ export default function InventoryManager({
     });
   };
 
-  const handleUpdateItem = () => {
+  const handleUpdateItem = async () => {
     if (!editingItem) return;
 
     const updated = inventory.map(item =>
       item.id === editingItem.id ? { ...item, ...editingItem } : item
     );
+    
+    if (onUpdateItem) {
+      await onUpdateItem(editingItem);
+    }
     onInventoryChange(updated);
     setEditingItem(null);
   };
 
   const handleDeleteItem = async (id: string) => {
     if (confirm('Are you sure you want to delete this item?')) {
-      onInventoryChange(inventory.filter(item => item.id !== id));
+      if (onDeleteItem) {
+        await onDeleteItem(id);
+      } else {
+        onInventoryChange(inventory.filter(item => item.id !== id));
+      }
     }
   };
 
