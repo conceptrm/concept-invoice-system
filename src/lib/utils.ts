@@ -3,7 +3,6 @@ import { BusinessInfo } from '@/types';
 export const BUSINESS_INFO: BusinessInfo = {
   name: 'CONCEPT',
   address: '12B MANOHARPUKUR ROAD, KOL-700026',
-  address: '64, Southern Avenue, Kol-29',
   city:'Kolkata',
   state: 'West Bengal',
   gst: '19AAGFC0246G1ZP',
