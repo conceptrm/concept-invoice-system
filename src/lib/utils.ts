@@ -2,8 +2,8 @@ import { BusinessInfo } from '@/types';
 
 export const BUSINESS_INFO: BusinessInfo = {
   name: 'CONCEPT',
-  Registered address: '12B MANOHARPUKUR ROAD, KOL-700026',
-  Br. address: '64, Southern Avenue, Kol-29',
+  Registered: '12B MANOHARPUKUR ROAD, KOL-700026',
+  Branch: '64, Southern Avenue, Kol-29',
   state: 'West Bengal',
   gst: '19AAGFC0246G1ZP',
   phone: '+91 9830352671 /9330482155',
