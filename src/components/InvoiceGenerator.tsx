@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { InventoryItem, Invoice, BusinessInfo } from '@/types';
+import { InventoryItem, Invoice } from '@/types';
 import { BUSINESS_INFO, getFinancialYear, formatCurrency, formatDate, generateId } from '@/lib/utils';
 import { X, Printer, FileText, Trash2 } from 'lucide-react';
 
@@ -10,6 +10,8 @@ interface InvoiceGeneratorProps {
   onInvoiceCreate: (invoice: Invoice) => void;
   onCancel: () => void;
   onStockUpdate: (updates: { id: string; qty: number }[]) => void;
+  getInvoiceCounter: () => number;
+  incrementInvoiceCounter: () => string;
 }
 
 export default function InvoiceGenerator({
@@ -17,6 +19,8 @@ export default function InvoiceGenerator({
   onInvoiceCreate,
   onCancel,
   onStockUpdate,
+  getInvoiceCounter,
+  incrementInvoiceCounter,
 }: InvoiceGeneratorProps) {
   const [invoiceNumber, setInvoiceNumber] = useState('');
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
@@ -29,24 +33,21 @@ export default function InvoiceGenerator({
   useEffect(() => {
     setInvoiceItems(items.map(item => ({ item, qty: Math.min(item.qty, 1) })));
     
-    fetch('/api/invoice-counter', { method: 'POST' })
-      .then(res => res.json())
-      .then(data => {
-        const fy = getFinancialYear().split('-')[0].slice(-2) + getFinancialYear().split('-')[1].slice(-2);
-        setInvoiceNumber(`${BUSINESS_INFO.name.replace(/\s+/g, '')}/${fy}/${data.invoiceNumber}`);
-      });
-  }, [items]);
+    const counter = incrementInvoiceCounter();
+    const fy = getFinancialYear().split('-')[0].slice(-2) + getFinancialYear().split('-')[1].slice(-2);
+    setInvoiceNumber(`${BUSINESS_INFO.name.replace(/\s+/g, '')}/${fy}/${counter}`);
+  }, [items, incrementInvoiceCounter, getInvoiceCounter]);
 
   const updateItemQty = (id: string, qty: number) => {
-    setInvoiceItems(items =>
-      items.map(inv =>
+    setInvoiceItems(prev =>
+      prev.map(inv =>
         inv.item.id === id ? { ...inv, qty: Math.min(Math.max(0, qty), inv.item.qty) } : inv
       )
     );
   };
 
   const removeItem = (id: string) => {
-    setInvoiceItems(items => items.filter(inv => inv.item.id !== id));
+    setInvoiceItems(prev => prev.filter(inv => inv.item.id !== id));
   };
 
   const subtotal = invoiceItems.reduce((sum, inv) => sum + inv.item.dp * inv.qty, 0);
@@ -54,7 +55,7 @@ export default function InvoiceGenerator({
   const sgst = subtotal * 0.09;
   const total = subtotal + cgst + sgst;
 
-  const handleCreateInvoice = async () => {
+  const handleCreateInvoice = () => {
     if (!customerName) {
       alert('Customer name is required');
       return;
@@ -86,18 +87,8 @@ export default function InvoiceGenerator({
       createdAt: new Date().toISOString(),
     };
 
-    try {
-      await fetch('/api/invoices', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(invoice),
-      });
-
-      onStockUpdate(invoiceItems.map(inv => ({ id: inv.item.id, qty: inv.qty })));
-      onInvoiceCreate(invoice);
-    } catch (error) {
-      alert('Failed to create invoice');
-    }
+    onStockUpdate(invoiceItems.map(inv => ({ id: inv.item.id, qty: inv.qty })));
+    onInvoiceCreate(invoice);
   };
 
   const handlePrint = () => {
