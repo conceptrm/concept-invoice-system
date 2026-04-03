@@ -1,122 +1,124 @@
-# Inventory & Billing Tool
+# Concept Invoice System
 
-A professional inventory management and invoice generation tool built with Next.js, deployable on Vercel.
+A cloud-based invoice management system for businesses with multiple companies.
 
 ## Features
 
-- **Inventory Management**
-  - Add, edit, delete inventory items
-  - Import from Excel (.xlsx) or CSV files
-  - Export to Excel or CSV
-  - Search by Material Code or Description
-  - Stock quantity tracking with low stock indicators
+- **Multi-Company Support** - Manage invoices for multiple businesses (CONCEPT, JHARNA REFRIGERATION, RM ENTERPRISE)
+- **Tax Invoices** - Create GST-compliant tax invoices with CGST/SGST or IGST
+- **Customers & Products** - Manage your customer database and product catalog
+- **Quotations** - Create and manage quotations
+- **Reports** - GST summary, sales reports, payment status
+- **Cloud Sync** - Data syncs across all devices via Supabase
+- **Dark Mode** - Toggle between light and dark themes
+- **Responsive** - Works on desktop, tablet, and mobile
 
-- **Invoice Generation**
-  - Generate invoices with auto-incrementing numbers
-  - Invoice number format: `BusinessName/FinancialYear/001`
-  - Support for multiple items per invoice
-  - Automatic stock reduction on invoice creation
-  - CGST/SGST tax calculations (9% each)
-  - Print-ready invoice preview
-  - Amount in words (Indian Rupees format)
+## Quick Setup
 
-- **Settings**
-  - Customizable business information
-  - GST number, address, contact details
+### 1. Create Supabase Project
 
-## Getting Started
+1. Go to [supabase.com](https://supabase.com) and sign up (free)
+2. Click **New Project**
+3. Give it a name (e.g., "Concept Invoice")
+4. Set a strong database password - **save this!**
+5. Select a region closest to you
+6. Wait for project to create (~2 minutes)
 
-### Prerequisites
+### 2. Run Database Schema
 
-- Node.js 18+ 
-- npm or yarn
+1. In your Supabase project, go to **SQL Editor** (left sidebar)
+2. Click **New Query**
+3. Copy the entire contents of `supabase/schema.sql`
+4. Paste into the SQL Editor
+5. Click **Run**
 
-### Installation
+This creates all tables with sample data (3 companies, 1 customer, 8 products).
+
+### 3. Get API Keys
+
+1. Go to **Settings** → **API** in Supabase
+2. Find these values:
+   - **Project URL** (e.g., `https://xxxxx.supabase.co`)
+   - **anon public** key (long string starting with `eyJ...`)
+
+### 4. Configure Environment Variables
+
+Create a `.env.local` file in the project root:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+```
+
+Replace the values with your actual Supabase credentials.
+
+### 5. Run Locally
 
 ```bash
-# Clone the repository
-git clone <your-repo-url>
 cd inventory-billing-tool
-
-# Install dependencies
 npm install
-
-# Run development server
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000)
 
-### Build for Production
+## Deploy to Vercel (Free)
 
-```bash
-npm run build
-npm start
-```
+### Option 1: One-Click Deploy
 
-## Deployment to Vercel
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/inventory-billing-tool)
 
-1. Push this code to a GitHub repository
+### Option 2: Manual Deploy
 
+1. Push your code to GitHub
 2. Go to [vercel.com](https://vercel.com)
-
-3. Click "Import Project"
-
-4. Select your GitHub repository
-
-5. Click "Deploy"
+3. Sign up/Login with GitHub
+4. Click **New Project**
+5. Import your GitHub repository
+6. Add environment variables:
+   - `NEXT_PUBLIC_SUPABASE_URL` = your Supabase URL
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = your anon key
+7. Click **Deploy**
 
 Your app will be live at `https://your-project.vercel.app`
 
-## Configuration
+## Usage
 
-Edit `src/lib/utils.ts` to update your business information:
+1. **Select Company** - Choose which company to create invoice for (top of New Invoice page)
+2. **Add Customer** - Either type manually or use saved customers
+3. **Add Items** - Add products/services with GST rates
+4. **Save Invoice** - Invoice is saved and synced to cloud
+5. **View All** - See all invoices in the list with search/filter
 
-```typescript
-export const BUSINESS_INFO: BusinessInfo = {
-  name: 'Your Business Name',
-  address: '123 Business Street',
-  city: 'City Name',
-  state: 'State',
-  gst: 'GSTIN123456789',
-  phone: '+91 9876543210',
-  email: 'business@email.com',
-};
-```
+## Offline Mode
 
-## Excel/CSV Import Format
-
-Your Excel/CSV file should have these columns:
-
-| Material Code | Material Description | DP | MRP | Qty | Date of Billing |
-|--------------|---------------------|-----|-----|-----|-----------------|
-
-Alternative column names also supported:
-- Material Code: `materialCode`, `Material_Code`
-- Material Description: `materialDescription`, `Description`
-- DP: `dp`, `Dealer Price`
-- MRP: `mrp`, `MRP`
-- Qty: `qty`, `Quantity`, `quantity`
-- Date of Billing: `dateOfBilling`, `Date`
-
-## Data Storage
-
-On Vercel (serverless), data is stored in the `/data` directory. Note that Vercel's ephemeral filesystem means data may be lost on redeployment. For production use, consider:
-
-1. Using a database like PostgreSQL/MongoDB
-2. Using Vercel's KV storage
-3. Periodic data exports
-
-For local development, data persists in the `data/` folder.
+If Supabase is not configured, the app automatically falls back to localStorage. Data will only be available on that device.
 
 ## Tech Stack
 
-- Next.js 14 (App Router)
-- TypeScript
-- Tailwind CSS
-- xlsx (Excel/CSV parsing)
-- Lucide React (icons)
+- **Framework**: Next.js 14
+- **UI**: Tailwind CSS
+- **Charts**: Chart.js + react-chartjs-2
+- **Database**: Supabase (PostgreSQL)
+- **Icons**: Lucide React
+- **PDF**: html2canvas + jsPDF
 
-## License
+## File Structure
 
-MIT
+```
+inventory-billing-tool/
+├── src/
+│   ├── app/
+│   │   └── page.tsx          # Main React application
+│   └── lib/
+│       ├── supabase.ts       # Supabase client
+│       └── db.ts             # Database operations
+├── supabase/
+│   └── schema.sql            # Database schema
+├── .env.local.example        # Environment template
+└── package.json
+```
+
+## Support
+
+For issues or feature requests, create an issue on GitHub.
